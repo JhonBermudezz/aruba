@@ -247,6 +247,8 @@
   const MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   $$('form[data-compose]').forEach((cform) => {
     const done = cform.nextElementSibling;
+    const topic = $$('option[data-topic]', cform).find((o) => o.dataset.topic === location.hash.slice(1));
+    if (topic) topic.selected = true;
     const status = $('.form-status', cform);
     let message = '';
     const check = (input) => {
@@ -295,29 +297,114 @@
   const form = $('#booking-form');
   if (!form) return;
   const success = $('#booking-success');
-  const fields = { experience: $('#f-experience'), date: $('#f-date'), guests: $('#f-guests'), name: $('#f-name'), email: $('#f-email'), phone: $('#f-phone'), notes: $('#f-notes'), allergies: $('#f-allergies') };
+  const fields = {
+    experience: $('#f-experience'), date: $('#f-date'), guests: $('#f-guests'), occasion: $('#f-occasion'),
+    name: $('#f-name'), email: $('#f-email'), phone: $('#f-phone'), notes: $('#f-notes'), allergies: $('#f-allergies'), terms: $('#f-terms'),
+  };
+  const FEE = Number(form.dataset.fee) || 0;
   const dateHint = $('[data-date-hint]');
-  const minDay = addDays(arubaNow(), 1);
-  fields.date.min = isoDate(minDay);
+  const soonNote = $('[data-soon]', form);
+  const submitLabel = $('[data-submit-label]', form);
+  const heartField = $('[data-heart-field]', form);
+  const guestsField = $('[data-guests-field]', form);
+  const priceRows = $('[data-price-rows]', form);
+  const priceNote = $('[data-price-note]', form);
+  const today = arubaNow();
+  // Bookings need 48 hours. Today and tomorrow can still be sent, as an availability question.
+  const firstBookable = isoDate(addDays(today, Math.ceil((Number(form.dataset.minHours) || 48) / 24)));
+  fields.date.min = isoDate(today);
+  const isSoon = () => Boolean(fields.date.value) && fields.date.value < firstBookable;
+
+  const money = (n) => {
+    const opts = { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 };
+    return ES ? `USD ${n.toLocaleString('de-DE', opts)}` : `$${n.toLocaleString('en-US', opts)}`;
+  };
+  const choice = () => fields.experience.selectedOptions[0];
+  const guestCount = () => Math.min(40, Math.max(2, Math.round(Number(fields.guests.value) || 2)));
+  const checkedExtras = () => $$('input[name="extras"]:checked', form).filter((x) => !x.closest('[hidden]'));
+
+  function quote() {
+    const opt = choice();
+    const per = opt.dataset.per;
+    const amount = Number(opt.dataset.amount) || 0;
+    const lines = [];
+    let subtotal = 0;
+    if (per === 'person') { subtotal = amount * guestCount(); lines.push([`${opt.value}, ${guestCount()} × ${money(amount)}`, subtotal]); }
+    if (per === 'package') { subtotal = amount; lines.push([opt.value, amount]); }
+    const pending = [];
+    checkedExtras().forEach((x) => {
+      const p = Number(x.dataset.price);
+      if (p) { subtotal += p; lines.push([`${x.value} (${tr('from', 'desde')})`, p]); } else pending.push(x.value);
+    });
+    const fee = Math.round(subtotal * FEE) / 100;
+    return { per, lines, subtotal, fee, total: subtotal + fee, pending };
+  }
+
+  function paintPrice() {
+    const q = quote();
+    const rows = [];
+    const add = (k, v, cls) => {
+      const row = document.createElement('div');
+      if (cls) row.className = cls;
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      row.append(dt, dd); rows.push(row);
+    };
+    if (q.per === 'quote') add(choice().value, tr('Quote on WhatsApp', 'Cotización por WhatsApp'));
+    q.lines.forEach(([k, v]) => add(k, money(v)));
+    if (q.subtotal) {
+      add(tr(`Payment link fee (${FEE}%)`, `Recargo por pago con link (${FEE}%)`), money(q.fee));
+      add(q.per === 'quote' ? tr('Extras so far', 'Extras hasta ahora') : tr('Total', 'Total'), money(q.total), 'is-total');
+    }
+    priceRows.replaceChildren(...rows);
+    const notes = [];
+    if (q.per === 'quote') notes.push(tr('We send your quote on WhatsApp. Extras are added to it.', 'Te mandamos la cotización por WhatsApp. Los extras se suman a ella.'));
+    if (q.pending.length) notes.push(tr(`We confirm the price of ${q.pending.join(', ').toLowerCase()} on WhatsApp.`, `Te confirmamos por WhatsApp el precio de ${q.pending.join(', ').toLowerCase()}.`));
+    if (q.subtotal && q.per !== 'quote') notes.push(tr('You pay a deposit now and the rest as we agree on WhatsApp.', 'Pagas un abono ahora y el resto como acordemos por WhatsApp.'));
+    priceNote.textContent = notes.join(' ');
+  }
+
+  function applyExperience() {
+    const opt = choice();
+    heartField.hidden = !opt.dataset.heart;
+    const time = form.querySelector(`input[name="time"][data-kind="${opt.dataset.time || 'golden'}"]`);
+    if (time && !time.checked) { time.checked = true; paintHint(); }
+    guestsField.hidden = opt.dataset.per === 'package';
+    const allowed = (opt.dataset.extras || '').split(' ');
+    $$('[data-extra-chip]', form).forEach((chip) => {
+      const on = allowed.includes(chip.dataset.extraChip);
+      chip.hidden = !on;
+      if (!on) $('input', chip).checked = false;
+    });
+    $('[data-extras-field]', form).hidden = !allowed.filter(Boolean).length;
+    paintPrice();
+  }
+
+  function paintSoon() {
+    const soon = isSoon();
+    soonNote.hidden = !soon;
+    submitLabel.textContent = soon ? submitLabel.dataset.ask : submitLabel.dataset.send;
+  }
+
   const preselect = () => {
     const slug = decodeURIComponent(location.hash.slice(1));
     const option = $$('option', fields.experience).find((o) => o.dataset.slug === slug);
     if (option) fields.experience.value = option.value;
+    applyExperience();
   };
-  preselect();
-  window.addEventListener('hashchange', preselect);
-
-  $$('[data-experience]').forEach((a) => a.addEventListener('click', () => { fields.experience.value = a.dataset.experience; }));
+  fields.experience.addEventListener('change', applyExperience);
+  fields.guests.addEventListener('input', paintPrice);
+  $$('input[name="extras"]', form).forEach((x) => x.addEventListener('change', paintPrice));
 
   const parseISO = (v) => { const [y, m, d] = v.split('-').map(Number); return y && m && d ? { y, m, d } : null; };
   const timeInput = () => form.querySelector('input[name="time"]:checked');
   const timeChoice = () => (timeInput() || {}).dataset?.kind || 'golden';
   function plannedTime(day) {
     const sunset = sunsetHour(day.y, day.m, day.d);
-    const choice = timeChoice();
-    if (choice === 'golden') return { sunset, text: tr(`Golden hour picnics start around ${fmtHour(roundQuarter(sunset - 1.75))}.`, `Los picnics en la hora dorada empiezan hacia las ${fmtHour(roundQuarter(sunset - 1.75))}.`) };
-    if (choice === 'stars') return { sunset, text: tr(`Picnics under the stars start around ${fmtHour(roundQuarter(sunset + 0.5))}.`, `Los picnics bajo las estrellas empiezan hacia las ${fmtHour(roundQuarter(sunset + 0.5))}.`) };
-    return { sunset, text: tr('Morning picnics are planned around your schedule.', 'Los picnics de mañana se planean según tu horario.') };
+    const kind = timeChoice();
+    if (kind === 'golden') return { sunset, text: tr(`Golden hour bookings start around ${fmtHour(roundQuarter(sunset - 1.75))}.`, `Las reservas en la hora dorada empiezan hacia las ${fmtHour(roundQuarter(sunset - 1.75))}.`) };
+    if (kind === 'stars') return { sunset, text: tr(`Bookings after sunset start around ${fmtHour(roundQuarter(sunset + 0.5))}.`, `Las reservas después del atardecer empiezan hacia las ${fmtHour(roundQuarter(sunset + 0.5))}.`) };
+    return { sunset, text: tr('Morning bookings are planned around your schedule.', 'Las reservas de mañana se planean según tu horario.') };
   }
   function paintHint() {
     const day = parseISO(fields.date.value);
@@ -325,8 +412,11 @@
     const { sunset, text } = plannedTime(day);
     dateHint.textContent = tr(`Sunset on ${fmtDate(day, { weekday: 'short', month: 'short', day: 'numeric' })} is at ${fmtHour(sunset)}. ${text}`, `El ${fmtDate(day, { weekday: 'short', day: 'numeric', month: 'short' })} el sol se pone a las ${fmtHour(sunset)}. ${text}`);
   }
-  fields.date.addEventListener('change', paintHint);
+  fields.date.addEventListener('change', () => { paintHint(); paintSoon(); });
+  fields.date.addEventListener('input', paintSoon);
   $$('input[name="time"]', form).forEach((r) => r.addEventListener('change', paintHint));
+  preselect();
+  window.addEventListener('hashchange', preselect);
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   function setError(input, message) {
@@ -336,30 +426,41 @@
     return !message;
   }
   function validate(input) {
-    const v = input.value.trim();
+    const v = input.type === 'checkbox' ? '' : input.value.trim();
     if (input === fields.name) return setError(input, v ? '' : tr('Enter your name so we know who to reply to.', 'Escribe tu nombre para saber a quién responder.'));
     if (input === fields.email) {
       if (!v) return setError(input, tr('Enter your email address.', 'Escribe tu correo.'));
       return setError(input, EMAIL_RE.test(v) ? '' : tr('Check your email address, it looks incomplete.', 'Revisa tu correo, parece incompleto.'));
     }
+    if (input === fields.phone) {
+      if (!v) return setError(input, tr('Enter your WhatsApp number so we can confirm your booking.', 'Escribe tu número de WhatsApp para confirmar tu reserva.'));
+      return setError(input, v.replace(/\D/g, '').length >= 7 ? '' : tr('Check the number, include the country code.', 'Revisa el número, con el código del país.'));
+    }
     if (input === fields.date) {
-      if (!v) return setError(input, tr('Choose the date for your picnic.', 'Elige la fecha de tu picnic.'));
-      return setError(input, v < input.min ? tr(`Choose a date from ${fmtDate(minDay, { month: 'short', day: 'numeric' })} onward.`, `Elige una fecha desde el ${fmtDate(minDay, { day: 'numeric', month: 'short' })}.`) : '');
+      if (!v) return setError(input, tr('Choose the date for your booking.', 'Elige la fecha de tu reserva.'));
+      return setError(input, v < input.min ? tr('Choose a date from today onward.', 'Elige una fecha desde hoy.') : '');
+    }
+    if (input === fields.guests) {
+      if (guestsField.hidden) return setError(input, '');
+      const n = Number(v);
+      return setError(input, Number.isInteger(n) && n >= 2 && n <= 40 ? '' : tr('Enter a number of guests from 2 to 40.', 'Escribe un número de personas entre 2 y 40.'));
     }
     if (input === fields.allergies) return setError(input, v ? '' : tr('Tell us about allergies, or write none.', 'Cuéntanos de alergias, o escribe ninguna.'));
+    if (input === fields.terms) return setError(input, input.checked ? '' : tr('Accept the booking terms to continue.', 'Acepta los términos de reserva para continuar.'));
     return true;
   }
-  [fields.name, fields.email, fields.date, fields.allergies].forEach((input) => {
+  [fields.name, fields.email, fields.phone, fields.date, fields.guests, fields.allergies].forEach((input) => {
     input.addEventListener('blur', () => { if (input.value || input.getAttribute('aria-invalid') === 'true') validate(input); });
     input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') validate(input); });
   });
+  fields.terms.addEventListener('change', () => validate(fields.terms));
 
   let lastMessage = '';
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const status = $('#form-status');
-    const checks = [fields.date, fields.allergies, fields.name, fields.email].filter(Boolean).map(validate);
-    if (checks.includes(false)) {
+    const order = [fields.date, fields.guests, fields.allergies, fields.name, fields.phone, fields.email, fields.terms];
+    if (order.map(validate).includes(false)) {
       status.textContent = tr('Some details are missing. Check the highlighted fields.', 'Faltan datos. Revisa los campos marcados.');
       status.hidden = false;
       form.querySelector('[aria-invalid="true"]')?.focus();
@@ -367,46 +468,63 @@
     }
     status.hidden = true;
 
+    const soon = isSoon();
     const day = parseISO(fields.date.value);
     const { sunset } = plannedTime(day);
     const longDate = fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-    const time = (timeInput() || {}).value || "";
-    const extras = $$('input[name="extras"]:checked', form).map((x) => x.value);
+    const time = (timeInput() || {}).value || '';
+    const q = quote();
+    const heart = heartField.hidden ? '' : (form.querySelector('input[name="heart"]:checked') || {}).value;
+    const extras = checkedExtras().map((x) => x.value);
+    const now = new Date();
+    const accepted = `${now.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+    const totalText = q.per === 'quote'
+      ? tr('Quote on WhatsApp', 'Cotización por WhatsApp')
+      : `${money(q.total)} (${money(q.subtotal)} + ${money(q.fee)} ${tr('link fee', 'recargo')})${q.pending.length ? tr(', plus extras to confirm', ', más extras por confirmar') : ''}`;
     const rows = [
       [tr('Experience', 'Experiencia'), fields.experience.value],
+      ...(heart ? [[tr('Heart color', 'Color del corazón'), heart]] : []),
       [tr('Date', 'Fecha'), longDate],
       [tr('Time', 'Momento'), timeChoice() === 'morning' ? time : `${time} (${tr('sunset', 'atardecer')} ${fmtHour(sunset)})`],
-      [tr('Guests', 'Invitados'), fields.guests.value],
+      ...(guestsField.hidden ? [] : [[tr('Guests', 'Personas'), String(guestCount())]]),
+      [tr('Total', 'Total'), totalText],
+      [tr('Occasion', 'Ocasión'), fields.occasion.value],
       ...(extras.length ? [[tr('Extras', 'Extras'), extras.join(', ')]] : []),
-      ...(fields.allergies ? [[tr('Allergies', 'Alergias'), fields.allergies.value.trim()]] : []),
+      [tr('Allergies', 'Alergias'), fields.allergies.value.trim()],
       [tr('Name', 'Nombre'), fields.name.value.trim()],
+      ['WhatsApp', fields.phone.value.trim()],
       [tr('Email', 'Correo'), fields.email.value.trim()],
     ];
-    if (fields.phone.value.trim()) rows.push(['WhatsApp', fields.phone.value.trim()]);
     if (fields.notes.value.trim()) rows.push([tr('Notes', 'Notas'), fields.notes.value.trim()]);
+    rows.push([tr('Terms accepted', 'Términos aceptados'), accepted]);
 
-    lastMessage = [tr('Hi One Happy Picnic, I would like to request a picnic.', 'Hola One Happy Picnic, quiero pedir un picnic.'), '', ...rows.map(([k, v]) => `${k}: ${v}`)].join('\n');
+    const intro = soon
+      ? tr('Hi One Happy Picnic, is this date still available? I know it is less than 48 hours away.', 'Hola One Happy Picnic, ¿tienen disponible esta fecha? Sé que faltan menos de 48 horas.')
+      : tr('Hi One Happy Picnic, I would like to book.', 'Hola One Happy Picnic, quiero hacer una reserva.');
+    lastMessage = [intro, '', ...rows.map(([k, v]) => `${k}: ${v}`)].join('\n');
 
     const summary = $('#booking-summary');
-    summary.replaceChildren(...rows.slice(0, 4).map(([k, v]) => {
+    const shown = rows.filter(([k]) => [tr('Experience', 'Experiencia'), tr('Date', 'Fecha'), tr('Guests', 'Personas'), tr('Total', 'Total')].includes(k));
+    summary.replaceChildren(...shown.map(([k, v]) => {
       const row = document.createElement('div');
       const dt = document.createElement('dt'); dt.textContent = k;
       const dd = document.createElement('dd'); dd.textContent = v;
       row.append(dt, dd); return row;
     }));
 
+    const when = fmtDate(day, ES ? { day: 'numeric', month: 'long' } : { month: 'long', day: 'numeric' });
     const sendLink = $('#send-link');
     if (CONFIG.whatsapp) {
       sendLink.href = waLink(lastMessage);
       $('[data-send-label]').textContent = tr('Open WhatsApp', 'Abrir WhatsApp');
       $('[data-send-icon]').setAttribute('href', '#i-whatsapp-logo');
-      $('[data-success-copy]').textContent = tr(`Send it on WhatsApp and we will reply with availability for ${fmtDate(day, { month: 'long', day: 'numeric' })}.`, `Envíalo por WhatsApp y te respondemos con la disponibilidad para el ${fmtDate(day, { day: 'numeric', month: 'long' })}.`);
+      $('[data-success-copy]').textContent = tr(`Send it on WhatsApp and we will reply with availability for ${when}.`, `Envíalo por WhatsApp y te respondemos con la disponibilidad para el ${when}.`);
       window.open(sendLink.href, '_blank', 'noopener');
     } else {
       sendLink.href = igDm;
       $('[data-send-label]').textContent = tr('Send on Instagram', 'Enviar por Instagram');
       $('[data-send-icon]').setAttribute('href', '#i-instagram-logo');
-      $('[data-success-copy]').textContent = tr(`Copy your message, then paste it in our Instagram chat. We will reply with availability for ${fmtDate(day, { month: 'long', day: 'numeric' })}.`, `Copia tu mensaje y pégalo en nuestro chat de Instagram. Te respondemos con la disponibilidad para el ${fmtDate(day, { day: 'numeric', month: 'long' })}.`);
+      $('[data-success-copy]').textContent = tr(`Copy your message, then paste it in our Instagram chat. We will reply with availability for ${when}.`, `Copia tu mensaje y pégalo en nuestro chat de Instagram. Te respondemos con la disponibilidad para el ${when}.`);
     }
 
     form.hidden = true;
@@ -417,16 +535,7 @@
 
   $('#copy-message').addEventListener('click', (e) => {
     const label = $('span', e.currentTarget);
-    const done = (text) => { label.textContent = text; setTimeout(() => { label.textContent = tr('Copy message', 'Copiar mensaje'); }, 2400); };
-    const fallback = () => {
-      const ta = document.createElement('textarea');
-      ta.value = lastMessage; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
-      ta.remove(); done(ok ? tr('Copied', 'Copiado') : tr('Copy failed. Select the summary instead.', 'No se pudo copiar. Selecciona el resumen.'));
-    };
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(lastMessage).then(() => done(tr('Copied', 'Copiado')), fallback);
-    else fallback();
+    copyText(lastMessage, label, tr('Copy message', 'Copiar mensaje'));
   });
 
   $('#edit-request').addEventListener('click', () => {

@@ -15,33 +15,32 @@ import { breadcrumbSchema, faqSchema, serviceSchema } from '../data/schema.js';
 
 const { e, lang = 'en' } = Astro.props;
 const ui = t(lang);
-const { TIMELINES } = getData(lang);
+const { TIMELINES, EXTRAS, PRICES } = getData(lang);
 const href = expHref(lang, e);
 const crumbs = [{ href: route(lang, 'home'), label: ui.home }, { href: route(lang, 'picnics'), label: ui.picnics }, { href, label: e.name }];
 const bookHref = `${route(lang, 'book')}#${expSlug(lang, e)}`;
-const board = e.slug === 'charcuterie-boards';
+const extras = (e.extraKeys || []).map((k) => {
+  const p = PRICES.extras[k];
+  return p ? `${EXTRAS[k].label} (${lang === 'es' ? 'desde USD ' : 'from $'}${p})` : EXTRAS[k].label;
+});
+const facts = e.facts.map(([k, v]) => [k, typeof v === 'object' ? (v.pin && SITE.mapPin ? { text: v.text, href: SITE.mapPin } : v.text) : v]);
 const C = {
   en: {
-    cta: e.ctaLabel || (board ? 'Order a board' : 'Book this picnic'),
-    included: e.includedTitle || (board ? 'On every board' : `Included in your ${e.name.toLowerCase()}`),
-    boardPhoto: { file: 'p-charcuterie', alt: 'A round wooden charcuterie board with strawberries, chocolates, salami and cheese', caption: 'A board for two', note: 'ready to eat.' },
+    cta: e.ctaLabel || 'Book this picnic',
+    included: e.includedTitle || `Included in your ${e.name.toLowerCase()}`,
     photos: ['Photos from', 'real setups'], reviews: ['Reviews from', 'guests'],
-    finalTitle: e.final?.title || (board ? 'Order your board a day ahead' : 'Pick a date and we will set the table'),
-    finalText: e.final?.text || (board ? 'Pickup or delivery to your hotel, villa or boat.' : 'Setup, food, drinks and cleanup are included in every picnic.'),
+    finalTitle: e.final?.title || 'Pick a date and we will set the table',
+    finalText: e.final?.text || 'Setup, cleanup and the beach permit are included in every booking.',
   },
   es: {
-    cta: e.ctaLabel || (board ? 'Pedir una tabla' : 'Reservar este picnic'),
-    included: e.includedTitle || {
-      'golden-hour-picnic': 'Lo que incluye tu picnic en la hora dorada', 'picnic-under-the-stars': 'Lo que incluye tu picnic bajo las estrellas',
-      'proposal-setup': 'Lo que incluye tu propuesta', 'birthday-anniversary-picnic': 'Lo que incluye tu celebración',
-      'group-bachelorette-picnic': 'Lo que incluye tu picnic de grupo', 'charcuterie-boards': 'En cada tabla',
-    }[e.slug],
-    boardPhoto: { file: 'p-charcuterie', alt: 'Tabla redonda de madera con fresas, chocolates, salami y queso', caption: 'Tabla para dos', note: 'lista para comer.' },
+    cta: e.ctaLabel || 'Reservar este picnic',
+    included: e.includedTitle || 'Lo que incluye',
     photos: ['Fotos de', 'montajes reales'], reviews: ['Reseñas de', 'invitados'],
-    finalTitle: e.final?.title || (board ? 'Pide tu tabla con un día de anticipación' : 'Elige una fecha y nosotros ponemos la mesa'),
-    finalText: e.final?.text || (board ? 'Recogida o entrega en tu hotel, villa o barco.' : 'Montaje, comida, bebidas y recogida incluidos en cada picnic.'),
+    finalTitle: e.final?.title || 'Elige una fecha y nosotros ponemos la mesa',
+    finalText: e.final?.text || 'Montaje, recogida y permiso de playa incluidos en cada reserva.',
   },
 }[lang];
+const secondary = e.secondary ? { href: `${route(lang, 'contact')}#menu`, label: e.secondary } : undefined;
 ---
 <Base
   lang={lang}
@@ -52,9 +51,9 @@ const C = {
   imageAlt={e.card.alt}
   jsonld={[serviceSchema(e, `${SITE.url}${href}`), breadcrumbSchema(crumbs), faqSchema(e.faqs, lang)]}
 >
-  <PageHero lang={lang} crumbs={crumbs} title={e.h1} intro={e.intro} facts={e.facts} cta={{ href: bookHref, label: C.cta }} image={e.hero} />
+  <PageHero lang={lang} crumbs={crumbs} title={e.h1} intro={e.intro} facts={facts} cta={{ href: bookHref, label: C.cta }} secondary={secondary} image={e.hero} />
   {e.options && <Options data={e.options} bookHref={bookHref} />}
-  <Included lang={lang} heading={C.included} lead={e.includedLead} items={e.included} extras={e.extras} extrasTitle={e.extrasTitle} photo={board ? C.boardPhoto : undefined} />
+  <Included lang={lang} heading={C.included} lead={e.includedLead} items={e.included} extras={extras} extrasTitle={e.extrasTitle} />
   <Timeline data={TIMELINES[e.timeline]} lang={lang} />
   <Polaroids keys={e.photos} before={C.photos[0]} after={C.photos[1]} pill="pill-teepee.webp" lang={lang} />
   <Reviews keys={e.reviews} before={C.reviews[0]} pill="pill-kiss.webp" after={C.reviews[1]} lang={lang} />

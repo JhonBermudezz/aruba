@@ -828,3 +828,29 @@ body.has-dock { padding-bottom: var(--s-900); }
   .exp-grid > .exp-card:last-child:nth-child(3n + 1) h3 { font-size: 24px; line-height: 32px; }
   .mini-cards { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------- Booking: prices, notices, terms ---------- */
+.chip small { font-size: 12px; font-weight: 500; color: var(--ink-faint); margin-left: var(--s-25); }
+.chip input:checked + span small { color: var(--on-night-soft); }
+.chip[hidden] { display: none; }
+.heart-red { color: var(--star-red); }
+.heart-pink { color: var(--coral); }
+.chip input:checked + span .heart-red, .chip input:checked + span .heart-pink { color: inherit; }
+.chip input:checked + span .heart-red { color: #FF6B7D; }
+.chip input:checked + span .heart-pink { color: var(--blush); }
+.notice { display: flex; gap: var(--s-75); align-items: flex-start; padding: var(--s-100) var(--s-200); border-radius: 12px; background: var(--hibiscus-wash); color: var(--ink); font-size: 14px; line-height: 20px; }
+.notice .icon { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--hibiscus); }
+.notice[hidden] { display: none; }
+.price-box { padding: var(--s-200); border-radius: 16px; background: var(--lagoon-wash); }
+.price-box h3 { margin: 0 0 var(--s-75); font-size: 16px; line-height: 24px; }
+.price-box__rows { display: grid; gap: var(--s-50); margin: 0; font-size: 14px; line-height: 20px; }
+.price-box__rows div { display: flex; justify-content: space-between; gap: var(--s-200); }
+.price-box__rows dt { color: var(--ink-soft); }
+.price-box__rows dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.price-box__rows .is-total { margin-top: var(--s-50); padding-top: var(--s-75); border-top: 1px solid rgba(14, 116, 128, 0.2); font-weight: 700; color: var(--ink); }
+.price-box__rows .is-total dt { color: var(--ink); }
+.price-box__note { margin: var(--s-75) 0 0; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+.price-box__note:empty { display: none; }
+.check a { color: var(--turquoise-deep); text-decoration: underline; text-underline-offset: 2px; }
+.check input[aria-invalid="true"] { outline: 2px solid var(--hibiscus); outline-offset: 2px; }
+.facts dd a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

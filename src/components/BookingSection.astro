@@ -1,40 +1,58 @@
 ---
 import Pill from './Pill.astro';
 import { SITE } from '../data/site.js';
-import { getData, expSlug } from '../i18n.js';
+import { getData, expSlug, route } from '../i18n.js';
 const { id = 'book', asPageTitle = false, lang = 'en' } = Astro.props;
-const { EXPERIENCES } = getData(lang);
+const { EXPERIENCES, EXTRAS, PRICES } = getData(lang);
 const Heading = asPageTitle ? 'h1' : 'h2';
 const T = {
   en: {
-    title: ['Request your', 'date'], lead: 'Send us the date and the occasion. We reply on WhatsApp to confirm availability.',
-    steps: ['We reply with availability for your date and beach.', 'Choose colors, menu and extras like cake, photographer or marquee letters.', 'Pay your deposit through a secure link and get the map pin of your spot.'],
-    wa: 'Message us on WhatsApp', experience: 'Experience', date: 'Date', guests: 'Guests', more: ['11 to 20', '21 to 30'],
+    title: ['Book your', 'date'], lead: 'Pick the experience, the date and your guests. You see the total before you send it.',
+    steps: ['Send the form with your date, guests and extras.', 'We confirm availability and send a secure link to pay the deposit.', 'We plan the details with you on WhatsApp.'],
+    wa: 'Message us on WhatsApp', experience: 'Experience', date: 'Date', guests: 'Guests',
+    heart: 'Heart color', hearts: [['red', 'Red'], ['pink', 'Pink']],
     hint: "Pick a date to see that day's sunset time in Aruba.", timeOfDay: 'Time of day',
-    times: [['golden', 'Golden hour', 'sun-horizon'], ['stars', 'Under the stars', 'moon-stars'], ['morning', 'Morning', 'sparkle']],
+    soon: 'This date is less than 48 hours away, so we cannot take the booking online. Send it as a question and we tell you if we are free.',
+    times: [['golden', 'Golden hour', 'sun-horizon'], ['stars', 'After sunset', 'moon-stars'], ['morning', 'Morning', 'sparkle']],
+    occasion: 'Are you celebrating something?', occasions: ['Just enjoying the sunset', 'Birthday', 'Anniversary', 'Honeymoon', 'Something else'],
     name: 'Your name', email: 'Email', phone: 'WhatsApp number', opt: '(optional)', notes: 'Anything we should know?',
-    notesPh: 'The occasion, colors you love, or the surprise you are planning',
-    extrasLegend: 'Add extras', extras: [['photographer', 'Professional photographer (from $250)', 'camera'], ['chef', 'Private chef', 'fork-knife'], ['cake', 'Cake', 'cake'], ['sign', 'LED sign or MARRY ME letters', 'heart'], ['time', 'Extra time', 'clock']],
+    notesPh: 'Colors you love, the name for the cake, or the surprise you are planning',
+    extrasLegend: 'Add extras', from: 'from $', tbc: 'price on request',
     allergies: 'Food allergies', allergiesPh: 'Nuts, dairy, gluten, shellfish… or write none', allergiesHint: 'We prepare the food around them, so tell us even small ones.',
-    send: 'Send my request', noPay: 'No payment now. We confirm availability first.',
+    total: 'Your total', terms: ['I have read and accept the', 'booking terms and conditions'],
+    send: 'Send my booking request', ask: 'Ask about availability', noPay: 'No payment yet. We confirm your date first, then send the payment link.',
     ready: 'Your request is ready to send', readyCopy: 'Send it to us and we will reply with availability for your date.',
     open: 'Open WhatsApp', copy: 'Copy message', edit: 'Edit request',
   },
   es: {
-    title: ['Pide tu', 'fecha'], lead: 'Envíanos la fecha y la ocasión. Te respondemos por WhatsApp para confirmar disponibilidad.',
-    steps: ['Te respondemos con la disponibilidad para tu fecha y playa.', 'Eliges colores, menú y extras como pastel, fotógrafo o letras iluminadas.', 'Pagas el abono con un link seguro y recibes el pin de tu lugar.'],
-    wa: 'Escríbenos por WhatsApp', experience: 'Experiencia', date: 'Fecha', guests: 'Personas', more: ['11 a 20', '21 a 30'],
+    title: ['Reserva tu', 'fecha'], lead: 'Elige la experiencia, la fecha y cuántas personas van. Ves el total antes de enviarlo.',
+    steps: ['Envía el formulario con tu fecha, personas y extras.', 'Confirmamos disponibilidad y te mandamos un link seguro para pagar el abono.', 'Planeamos los detalles contigo por WhatsApp.'],
+    wa: 'Escríbenos por WhatsApp', experience: 'Experiencia', date: 'Fecha', guests: 'Personas',
+    heart: 'Color del corazón', hearts: [['red', 'Rojo'], ['pink', 'Rosado']],
     hint: 'Elige una fecha para ver la hora del atardecer de ese día en Aruba.', timeOfDay: 'Momento del día',
-    times: [['golden', 'Hora dorada', 'sun-horizon'], ['stars', 'Bajo las estrellas', 'moon-stars'], ['morning', 'Mañana', 'sparkle']],
+    soon: 'Faltan menos de 48 horas para esta fecha, así que no podemos tomar la reserva en línea. Envíala como consulta y te decimos si estamos libres.',
+    times: [['golden', 'Hora dorada', 'sun-horizon'], ['stars', 'Después del atardecer', 'moon-stars'], ['morning', 'Mañana', 'sparkle']],
+    occasion: '¿Celebras algo?', occasions: ['Solo disfrutar el atardecer', 'Cumpleaños', 'Aniversario', 'Luna de miel', 'Otra cosa'],
     name: 'Tu nombre', email: 'Correo', phone: 'Número de WhatsApp', opt: '(opcional)', notes: '¿Algo que debamos saber?',
-    notesPh: 'La ocasión, los colores que te gustan o la sorpresa que estás planeando',
-    extrasLegend: 'Agrega extras', extras: [['photographer', 'Fotógrafo profesional (desde USD 250)', 'camera'], ['chef', 'Chef privado', 'fork-knife'], ['cake', 'Pastel', 'cake'], ['sign', 'Letrero LED o letras MARRY ME', 'heart'], ['time', 'Tiempo extra', 'clock']],
+    notesPh: 'Los colores que te gustan, el nombre para la torta o la sorpresa que estás planeando',
+    extrasLegend: 'Agrega extras', from: 'desde USD ', tbc: 'precio a confirmar',
     allergies: 'Alergias alimentarias', allergiesPh: 'Nueces, lácteos, gluten, mariscos… o escribe ninguna', allergiesHint: 'Preparamos la comida pensando en ellas, así que cuéntanos aunque sean leves.',
-    send: 'Enviar mi solicitud', noPay: 'No pagas nada ahora. Primero confirmamos disponibilidad.',
+    total: 'Tu total', terms: ['Leí y acepto los', 'términos y condiciones de reserva'],
+    send: 'Enviar mi solicitud de reserva', ask: 'Consultar disponibilidad', noPay: 'Todavía no pagas. Primero confirmamos tu fecha y luego te mandamos el link de pago.',
     ready: 'Tu solicitud está lista para enviar', readyCopy: 'Envíanosla y te respondemos con la disponibilidad para tu fecha.',
     open: 'Abrir WhatsApp', copy: 'Copiar mensaje', edit: 'Editar solicitud',
   },
 }[lang];
+// One <option> per bookable choice; packages get their own option and price.
+const choices = EXPERIENCES.flatMap((e) => (e.bookingOptions || [e.booking]).map((label, i) => ({
+  label,
+  slug: i === 0 ? expSlug(lang, e) : `${expSlug(lang, e)}-${i + 1}`,
+  per: e.price.per,
+  amount: e.price.per === 'person' ? e.price.amount : e.price.per === 'package' ? e.price.amounts[i] : '',
+  extras: (e.extraKeys || []).join(' '),
+  heart: e.heartOption === i ? '1' : undefined,
+  time: e.defaultTime,
+})));
 ---
 <section class={`section section--sand${asPageTitle ? ' section--page-top' : ''}`} id={id} aria-labelledby={`${id}-title`}>
   <div class="container booking">
@@ -54,36 +72,51 @@ const T = {
     </div>
 
     <div class="form-card reveal reveal-d1">
-      <form id="booking-form" novalidate>
+      <form id="booking-form" novalidate data-fee={PRICES.linkFeePct} data-min-hours={PRICES.minHoursAhead}>
         <div class="form-grid">
           <div class="field field--full">
             <label for="f-experience">{T.experience}</label>
             <select class="input" id="f-experience" name="experience" required>
-              {EXPERIENCES.flatMap((e) => (e.bookingOptions || [e.booking]).map((b, i) => <option value={b} data-slug={i === 0 ? expSlug(lang, e) : `${expSlug(lang, e)}-${i + 1}`}>{b}</option>))}
+              {choices.map((c) => <option value={c.label} data-slug={c.slug} data-per={c.per} data-amount={c.amount} data-extras={c.extras} data-heart={c.heart} data-time={c.time}>{c.label}</option>)}
             </select>
           </div>
+          <fieldset class="field field--full" data-heart-field hidden>
+            <legend>{T.heart}</legend>
+            <div class="chips">
+              {T.hearts.map(([key, label], i) => <label class="chip"><input type="radio" name="heart" value={label} checked={i === 0}><span><svg class={`icon heart-${key}`}><use href="#i-heart"/></svg> {label}</span></label>)}
+            </div>
+          </fieldset>
           <div class="field">
             <label for="f-date">{T.date}</label>
             <input class="input" id="f-date" name="date" type="date" required aria-describedby="f-date-hint f-date-error">
             <p class="field__error" id="f-date-error" role="alert"></p>
           </div>
-          <div class="field">
+          <div class="field" data-guests-field>
             <label for="f-guests">{T.guests}</label>
-            <select class="input" id="f-guests" name="guests" required>
-              {['2', '3', '4', '5', '6', '7', '8', '9', '10', ...T.more].map((g) => <option>{g}</option>)}
-            </select>
+            <input class="input" id="f-guests" name="guests" type="number" inputmode="numeric" min="2" max="40" step="1" value="2" required aria-describedby="f-guests-error">
+            <p class="field__error" id="f-guests-error" role="alert"></p>
           </div>
           <p class="field__hint field--full" id="f-date-hint" aria-live="polite"><svg class="icon"><use href="#i-sun-horizon"/></svg> <span data-date-hint>{T.hint}</span></p>
+          <p class="notice field--full" data-soon hidden><svg class="icon"><use href="#i-clock"/></svg> <span>{T.soon}</span></p>
           <fieldset class="field field--full">
             <legend>{T.timeOfDay}</legend>
             <div class="chips">
               {T.times.map(([kind, label, icon], i) => <label class="chip"><input type="radio" name="time" value={label} data-kind={kind} checked={i === 0}><span><svg class="icon"><use href={`#i-${icon}`}/></svg> {label}</span></label>)}
             </div>
           </fieldset>
-          <fieldset class="field field--full">
+          <div class="field field--full">
+            <label for="f-occasion">{T.occasion}</label>
+            <select class="input" id="f-occasion" name="occasion">
+              {T.occasions.map((o) => <option>{o}</option>)}
+            </select>
+          </div>
+          <fieldset class="field field--full" data-extras-field>
             <legend>{T.extrasLegend} <span class="opt">{T.opt}</span></legend>
             <div class="chips">
-              {T.extras.map(([key, label, icon]) => <label class="chip"><input type="checkbox" name="extras" value={label} data-extra={key}><span><svg class="icon"><use href={`#i-${icon}`}/></svg> {label}</span></label>)}
+              {Object.entries(EXTRAS).map(([key, x]) => {
+                const price = PRICES.extras[key];
+                return <label class="chip" data-extra-chip={key}><input type="checkbox" name="extras" value={x.label} data-extra={key} data-price={price ?? ''}><span><svg class="icon"><use href={`#i-${x.icon}`}/></svg> {x.label} <small>{price ? `${T.from}${price}` : T.tbc}</small></span></label>;
+              })}
             </div>
           </fieldset>
           <div class="field field--full">
@@ -98,21 +131,34 @@ const T = {
             <p class="field__error" id="f-name-error" role="alert"></p>
           </div>
           <div class="field">
+            <label for="f-phone">{T.phone}</label>
+            <input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+1 312 847 1928" aria-describedby="f-phone-error">
+            <p class="field__error" id="f-phone-error" role="alert"></p>
+          </div>
+          <div class="field field--full">
             <label for="f-email">{T.email}</label>
             <input class="input" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-error">
             <p class="field__error" id="f-email-error" role="alert"></p>
           </div>
           <div class="field field--full">
-            <label for="f-phone">{T.phone} <span class="opt">{T.opt}</span></label>
-            <input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 312 847 1928">
+            <label for="f-notes">{T.notes} <span class="opt">{T.opt}</span></label>
+            <textarea class="input" id="f-notes" name="notes" rows="3" placeholder={T.notesPh}></textarea>
+          </div>
+          <div class="price-box field--full" aria-live="polite">
+            <h3>{T.total}</h3>
+            <dl class="price-box__rows" data-price-rows></dl>
+            <p class="price-box__note" data-price-note></p>
           </div>
           <div class="field field--full">
-            <label for="f-notes">{T.notes} <span class="opt">{T.opt}</span></label>
-            <textarea class="input" id="f-notes" name="notes" rows="4" placeholder={T.notesPh}></textarea>
+            <label class="check">
+              <input type="checkbox" id="f-terms" name="terms" required aria-describedby="f-terms-error">
+              <span>{T.terms[0]} <a href={route(lang, 'terms')} target="_blank" rel="noopener">{T.terms[1]}</a></span>
+            </label>
+            <p class="field__error" id="f-terms-error" role="alert"></p>
           </div>
         </div>
         <div class="form-foot">
-          <button class="btn btn--primary" type="submit"><svg class="icon"><use href="#i-whatsapp-logo"/></svg> {T.send}</button>
+          <button class="btn btn--primary" type="submit"><svg class="icon"><use href="#i-whatsapp-logo"/></svg> <span data-submit-label data-send={T.send} data-ask={T.ask}>{T.send}</span></button>
           <p>{T.noPay}</p>
         </div>
         <p class="form-status" id="form-status" role="alert" hidden></p>

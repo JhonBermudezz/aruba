@@ -6,7 +6,7 @@ export const business = {
   '@type': 'LocalBusiness',
   '@id': `${SITE.url}/#business`,
   name: SITE.name,
-  description: 'Private, styled beach picnics in Aruba for sunsets, proposals, birthdays, anniversaries and groups, plus charcuterie boards to go.',
+  description: 'Private, styled beach picnics in Aruba at golden hour, seaside dinners with a private chef, proposals, micro weddings and group picnics.',
   url: `${SITE.url}/`,
   image: `${SITE.url}${SITE.ogImage}`,
   logo: `${SITE.url}/assets/img/icon-512.png`,

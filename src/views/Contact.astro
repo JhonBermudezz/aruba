@@ -11,12 +11,12 @@ const ui = t(lang);
 const C = {
   en: {
     title: 'Contact One Happy Picnic Aruba', h1: 'Contact One Happy Picnic',
-    description: 'Message One Happy Picnic Aruba for picnic dates, prices, proposal setups and charcuterie board orders. We reply on WhatsApp and Instagram.',
+    description: 'Message One Happy Picnic Aruba for dates, prices, the private chef dinner menu, proposals and micro weddings. We reply on WhatsApp and Instagram.',
     intro: 'Message us for dates, prices and custom setups. To request a date, the booking form is the fastest way.',
     messageUs: 'Message us', anyTime: 'Message us any time', call: 'Call', email: 'Email', where: 'Where we set up', other: 'Other beaches on request',
     intro2: 'Hi One Happy Picnic, I have a question.',
     name: ['Your name', 'Name'], mail: ['Email', 'Email'], topic: ['Topic', 'Topic'],
-    topics: ['A question about a picnic', 'A proposal or custom setup', 'A charcuterie board order', 'Something else'],
+    topics: [['question', 'A question about a booking'], ['menu', 'The private chef dinner menu'], ['proposal', 'A proposal package'], ['wedding', 'A micro wedding quote'], ['group', 'A group or bachelorette picnic'], ['other', 'Something else']],
     message: ['Message', 'Message'], placeholder: 'Your dates, group size or question',
     send: 'Send my message', reply: 'We reply on WhatsApp or Instagram.',
     ready: 'Your message is ready to send', readyCopy: 'Send it to us and we will reply.',
@@ -24,12 +24,12 @@ const C = {
   },
   es: {
     title: 'Contacto | One Happy Picnic Aruba', h1: 'Contacta a One Happy Picnic',
-    description: 'Escríbele a One Happy Picnic Aruba para fechas, precios, propuestas de matrimonio y pedidos de tablas de charcutería. Respondemos por WhatsApp e Instagram.',
+    description: 'Escríbele a One Happy Picnic Aruba para fechas, precios, el menú de la cena con chef privado, propuestas y micro bodas. Respondemos por WhatsApp e Instagram.',
     intro: 'Escríbenos para fechas, precios y montajes a medida. Para pedir una fecha, el formulario de reserva es lo más rápido.',
     messageUs: 'Escríbenos', anyTime: 'Escríbenos cuando quieras', call: 'Llamar', email: 'Correo', where: 'Dónde montamos', other: 'Otras playas si nos lo pides',
     intro2: 'Hola One Happy Picnic, tengo una pregunta.',
     name: ['Tu nombre', 'Nombre'], mail: ['Correo', 'Correo'], topic: ['Tema', 'Tema'],
-    topics: ['Una pregunta sobre un picnic', 'Una propuesta o un montaje a medida', 'Un pedido de tabla de charcutería', 'Otra cosa'],
+    topics: [['question', 'Una pregunta sobre una reserva'], ['menu', 'El menú de la cena con chef privado'], ['proposal', 'Un paquete de propuesta'], ['wedding', 'Cotización de micro boda'], ['group', 'Un picnic de grupo o despedida'], ['other', 'Otra cosa']],
     message: ['Mensaje', 'Mensaje'], placeholder: 'Tus fechas, cuántas personas o tu pregunta',
     send: 'Enviar mi mensaje', reply: 'Respondemos por WhatsApp o Instagram.',
     ready: 'Tu mensaje está listo para enviar', readyCopy: 'Envíanoslo y te respondemos.',
@@ -77,7 +77,7 @@ const maps = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURI
             <div class="field field--full">
               <label for="c-topic">{C.topic[0]}</label>
               <select class="input" id="c-topic" name="topic" data-label={C.topic[1]}>
-                {C.topics.map((o) => <option>{o}</option>)}
+                {C.topics.map(([key, label]) => <option data-topic={key}>{label}</option>)}
               </select>
             </div>
             <div class="field field--full">
@@ -106,5 +106,5 @@ const maps = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURI
     </div>
   </section>
 
-  <Faq keys={['price', 'advance', 'beaches', 'delivery']} heading={C.quick} lang={lang} />
+  <Faq keys={['price', 'advance', 'dinner-menu', 'restrooms']} heading={C.quick} lang={lang} />
 </Base>
