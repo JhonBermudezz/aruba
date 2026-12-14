@@ -334,7 +334,7 @@
     const pending = [];
     checkedExtras().forEach((x) => {
       const p = Number(x.dataset.price);
-      if (p) { subtotal += p; lines.push([`${x.value} (${tr('from', 'desde')})`, p]); } else pending.push(x.value);
+      if (p) { subtotal += p; lines.push([`${x.value} (${x.dataset.hourly ? tr('from, 1 hour', 'desde, 1 hora') : tr('from', 'desde')})`, p]); } else pending.push(x.value);
     });
     const fee = Math.round(subtotal * FEE) / 100;
     return { per, lines, subtotal, fee, total: subtotal + fee, pending };

@@ -22,7 +22,8 @@ export const SITE = {
 export const PRICES = {
   linkFeePct: 4,
   minHoursAhead: 48,
-  extras: { photographer: 250, flowers: null, time: null, wine: null, cake: null, highTable: null, reverend: null },
+  perHour: ['photographer'], // extras charged by the hour; the form adds one hour
+  extras: { photographer: 300, flowers: null, time: null, wine: null, cake: null, highTable: null, reverend: null },
 };
 
 export const NAV = [
@@ -100,7 +101,7 @@ export const FAQS = {
   'dinner-table': { q: 'Can we sit at a high table?', a: ['Yes. A high table with regular chairs is an extra at an added cost. Select it in the booking form.'] },
   'proposal-options': { q: 'What is the difference between the two proposal packages?', a: ['Perfect Yes in Aruba lasts one hour and costs $750, with a heart arch in red or pink. Magical Forever lasts two hours and costs $1,050, with lit letters and a full setup instead of the heart.'] },
   'proposal-secret': { q: 'How do you keep the proposal a secret?', a: ['You plan everything with us on WhatsApp and we do not contact your partner. On the day, our team finishes the setup and steps away before you arrive.'] },
-  'proposal-photographer': { q: 'Can you book a photographer?', a: ['Yes. A professional photographer costs $250 to $300 on top of your package. Proposals in Aruba book photographers early, so add one when you book and we coordinate the time so they catch the moment.'] },
+  'proposal-photographer': { q: 'Can you book a photographer?', a: ['Yes. A professional photographer costs from $300 per hour, on top of your package. Proposals in Aruba book photographers early, so add one when you book and we coordinate the time so they catch the moment.'] },
   'wedding-size': { q: 'How many guests can come to a micro wedding?', a: ['Up to 40 guests. Tell us your number when you request a quote and we plan the seating and the table for it.'] },
   'wedding-quote': { q: 'How much does a micro wedding cost?', a: ['Each one is quoted. Send us the date, the beach and the number of guests through the booking form and we reply with a quote on WhatsApp.'] },
   'wedding-reverend': { q: 'Can you arrange the officiant?', a: ['Yes. A licensed reverend is an option, and so is a photographer. Select them in the booking form.'] },
@@ -236,7 +237,7 @@ export const EXPERIENCES = [
     ctaLabel: 'Plan your proposal', extrasTitle: 'Add to your proposal',
     intro: 'Two packages for the moment you ask, each with its price up front. We plan the timing with you on WhatsApp so your partner has no idea until you kneel.',
     hero: { img: 'exp-proposal', w: 960, h: 720, alt: 'Lit MARRY ME letters behind a flower teepee and picnic table on the beach', aspect: '4 / 3', sizes: [640, 960] },
-    facts: [['Perfect Yes in Aruba', '1 hour · $750'], ['Magical Forever', '2 hours · $1,050'], ['Best time', 'Golden hour'], ['Photographer', '$250 to $300']],
+    facts: [['Perfect Yes in Aruba', '1 hour · $750'], ['Magical Forever', '2 hours · $1,050'], ['Best time', 'Golden hour'], ['Photographer', 'From $300 per hour']],
     includedTitle: 'Planned with you, kept secret',
     includedLead: 'Both packages include the planning, the setup and the cleanup.',
     included: [
@@ -265,7 +266,7 @@ export const EXPERIENCES = [
       { icon: 'heart', title: 'A ceremony on the sand', text: 'An arch and seating for your guests, facing the sea.' },
       { icon: 'users-three', title: 'One long table', text: 'Dinner for up to 40 guests under string lights.' },
       { icon: 'certificate', title: 'A licensed reverend', text: 'An authorized officiant for the ceremony, as an option.' },
-      { icon: 'camera', title: 'A photographer', text: 'A professional photographer for $250 to $300.' },
+      { icon: 'camera', title: 'A photographer', text: 'A professional photographer, from $300 per hour.' },
     ],
     extraKeys: ['reverend', 'photographer', 'flowers'],
     timeline: 'wedding', photos: ['pol-night-dinner', 'g-long-table', 'pol-proposal-hug'],

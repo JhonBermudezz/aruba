@@ -21,7 +21,8 @@ const crumbs = [{ href: route(lang, 'home'), label: ui.home }, { href: route(lan
 const bookHref = `${route(lang, 'book')}#${expSlug(lang, e)}`;
 const extras = (e.extraKeys || []).map((k) => {
   const p = PRICES.extras[k];
-  return p ? `${EXTRAS[k].label} (${lang === 'es' ? 'desde USD ' : 'from $'}${p})` : EXTRAS[k].label;
+  const unit = PRICES.perHour.includes(k) ? (lang === 'es' ? ' por hora' : ' per hour') : '';
+  return p ? `${EXTRAS[k].label} (${lang === 'es' ? 'desde USD ' : 'from $'}${p}${unit})` : EXTRAS[k].label;
 });
 const facts = e.facts.map(([k, v]) => [k, typeof v === 'object' ? (v.pin && SITE.mapPin ? { text: v.text, href: SITE.mapPin } : v.text) : v]);
 const C = {

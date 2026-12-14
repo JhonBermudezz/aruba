@@ -17,7 +17,7 @@ const T = {
     occasion: 'Are you celebrating something?', occasions: ['Just enjoying the sunset', 'Birthday', 'Anniversary', 'Honeymoon', 'Something else'],
     name: 'Your name', email: 'Email', phone: 'WhatsApp number', opt: '(optional)', notes: 'Anything we should know?',
     notesPh: 'Colors you love, the name for the cake, or the surprise you are planning',
-    extrasLegend: 'Add extras', from: 'from $', tbc: 'price on request',
+    extrasLegend: 'Add extras', from: 'from $', hour: '/hour', tbc: 'price on request',
     allergies: 'Food allergies', allergiesPh: 'Nuts, dairy, gluten, shellfish… or write none', allergiesHint: 'We prepare the food around them, so tell us even small ones.',
     total: 'Your total', terms: ['I have read and accept the', 'booking terms and conditions'],
     send: 'Send my booking request', ask: 'Ask about availability', noPay: 'No payment yet. We confirm your date first, then send the payment link.',
@@ -35,7 +35,7 @@ const T = {
     occasion: '¿Celebras algo?', occasions: ['Solo disfrutar el atardecer', 'Cumpleaños', 'Aniversario', 'Luna de miel', 'Otra cosa'],
     name: 'Tu nombre', email: 'Correo', phone: 'Número de WhatsApp', opt: '(opcional)', notes: '¿Algo que debamos saber?',
     notesPh: 'Los colores que te gustan, el nombre para la torta o la sorpresa que estás planeando',
-    extrasLegend: 'Agrega extras', from: 'desde USD ', tbc: 'precio a confirmar',
+    extrasLegend: 'Agrega extras', from: 'desde USD ', hour: '/hora', tbc: 'precio a confirmar',
     allergies: 'Alergias alimentarias', allergiesPh: 'Nueces, lácteos, gluten, mariscos… o escribe ninguna', allergiesHint: 'Preparamos la comida pensando en ellas, así que cuéntanos aunque sean leves.',
     total: 'Tu total', terms: ['Leí y acepto los', 'términos y condiciones de reserva'],
     send: 'Enviar mi solicitud de reserva', ask: 'Consultar disponibilidad', noPay: 'Todavía no pagas. Primero confirmamos tu fecha y luego te mandamos el link de pago.',
@@ -115,7 +115,7 @@ const choices = EXPERIENCES.flatMap((e) => (e.bookingOptions || [e.booking]).map
             <div class="chips">
               {Object.entries(EXTRAS).map(([key, x]) => {
                 const price = PRICES.extras[key];
-                return <label class="chip" data-extra-chip={key}><input type="checkbox" name="extras" value={x.label} data-extra={key} data-price={price ?? ''}><span><svg class="icon"><use href={`#i-${x.icon}`}/></svg> {x.label} <small>{price ? `${T.from}${price}` : T.tbc}</small></span></label>;
+                return <label class="chip" data-extra-chip={key}><input type="checkbox" name="extras" value={x.label} data-extra={key} data-price={price ?? ''} data-hourly={PRICES.perHour.includes(key) ? '1' : undefined}><span><svg class="icon"><use href={`#i-${x.icon}`}/></svg> {x.label} <small>{price ? `${T.from}${price}${PRICES.perHour.includes(key) ? T.hour : ''}` : T.tbc}</small></span></label>;
               })}
             </div>
           </fieldset>
